@@ -40,6 +40,18 @@ Prvi korisnik koji se registrira automatski postaje **admin**.
   - repo prebaci u **public**. Kod ne sadrži tajne jer `anon` ključ je javan po dizajnu, a podatke štite RLS pravila u bazi.
   - ili spoji repo na Cloudflare Pages / Netlify (besplatno, radi s privatnim repoom, bez build koraka).
 
+### 2b. Totohost (meni.varivo.hr)
+Workflow `.github/workflows/totohost.yml` na svaki push u `main` šalje datoteke na Totohost preko FTPS-a.
+GitHub → Settings → Secrets and variables → Actions → *New repository secret*:
+
+| Secret | Vrijednost |
+|---|---|
+| `FTP_SERVER` | FTP poslužitelj iz cPanela (FTP Accounts → Configure FTP Client → *FTP Server*) |
+| `FTP_USERNAME` | puno korisničko ime FTP računa, npr. `deploy@varivo.hr` |
+| `FTP_PASSWORD` | lozinka tog FTP računa |
+
+FTP račun mora imati direktorij poddomene kao početni (npr. `/home/…/meni.varivo.hr`), jer workflow piše u njegov korijen.
+
 ### 3. Prvi korisnici
 1. Otvori stranicu → **Registracija** → potvrdi e-mail → ti si admin.
 2. Kuhar se registrira na istoj stranici, a ti mu u **Korisnici** postaviš ulogu `kuhar`.
