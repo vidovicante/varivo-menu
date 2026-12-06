@@ -79,7 +79,9 @@ async function enter(){
   if(error)return authMode('login',errMsg(error),1),show('vAuth');
   if(!p||p.role==='ceka'){$('#pEmail').textContent=user.email;return show('vPending')}
   me=p;
-  $('#uName').textContent=p.full_name||p.email;$('#uRole').textContent=p.role;
+  $('#uName').textContent=p.full_name||p.email;$('#uEmail').textContent=p.email||'';$('#uRole').textContent=p.role;
+  $('#uIni').textContent=((p.full_name||p.email||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')).toUpperCase();
+  $('#bHamb').classList.toggle('hide',p.role!=='admin');
   $$('#tabs a[data-admin]').forEach(a=>a.classList.toggle('hide',p.role!=='admin'));
   show('vApp');
   try{await Promise.all([loadSettings(),loadDishes(),loadUsage()])}catch(e){toast(errMsg(e),1)}
@@ -105,7 +107,16 @@ function route(){
   if(h==='postavke')fillSettings();
   if(h==='korisnici')loadUsers();
 }
-window.addEventListener('hashchange',()=>{if(me)route()});
+window.addEventListener('hashchange',()=>{if(me){closeNav();route()}});
+/* korisnički izbornik i ladica */
+function setUser(open){$('#userMenu').classList.toggle('hide',!open);$('#bUser').setAttribute('aria-expanded',open)}
+function setNav(open){$('#tabs').classList.toggle('open',open);$('#scrim').classList.toggle('hide',!open);$('#bHamb').setAttribute('aria-expanded',open);if(open)$('#tabs a')?.focus()}
+const closeNav=()=>{setNav(false);setUser(false)};
+$('#bUser').addEventListener('click',e=>{e.stopPropagation();setUser($('#userMenu').classList.contains('hide'))});
+$('#bHamb').addEventListener('click',()=>setNav(!$('#tabs').classList.contains('open')));
+$('#scrim').addEventListener('click',closeNav);
+document.addEventListener('click',e=>{if(!e.target.closest('.user'))setUser(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
 
 /* ================= TJEDNI MENI ================= */
 function defaultWeek(){const d=new Date(),wd=(d.getDay()+6)%7,m=mondayISO(d);return wd>=3?addDays(m,7):m} // od četvrtka nudi idući tjedan
