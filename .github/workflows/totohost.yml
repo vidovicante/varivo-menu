@@ -1,0 +1,30 @@
+name: Deploy na Totohost (meni.varivo.hr)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: totohost
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pripremi datoteke
+        run: |
+          mkdir _site
+          cp index.html app.js render.js assets.js config.js _site/
+      - name: Pošalji na Totohost (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./_site/
+          server-dir: ./
