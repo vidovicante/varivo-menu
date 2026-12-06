@@ -7,119 +7,169 @@
 <title>VARIVO – tjedni menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,900&display=swap" rel="stylesheet">
 <style>
-:root{--o:#e8661c;--o2:#fbe4d3;--ink:#1d1a17;--bg:#f2ece3;--card:#fff;--line:#e2d7c8;--mut:#7a6f63;--ok:#2e7d4f;--bad:#c0392b}
+/* Stil prema VARIVO web ekranima: bijela podloga, DM Serif Display naslovi, Outfit tekst, narančasti akcent */
+:root{--o:#e0782f;--o-d:#c9661f;--o-s:#fdf0e6;--o-b:#f4c9a8;--ink:#1a1a1a;--mut:#7b7b85;--line:#ececf0;--grey:#f6f6f8;--bad:#d64535;--ok:#2e8b57;
+  --disp:"DM Serif Display",Georgia,serif;--sans:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.serif{font-family:"Source Serif 4",Georgia,serif}
-button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+body{margin:0;font:16px/1.5 var(--sans);font-weight:400;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:var(--disp);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.08}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:21px;line-height:1.2}
+button,.btn{font:500 15px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
 button:hover,.btn:hover{border-color:var(--o)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:1px}
-button.pri{background:var(--o);border-color:var(--o);color:#fff;font-weight:600}
-button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
-button.ghost{border-color:transparent;background:transparent}
-button.danger:hover{border-color:var(--bad);color:var(--bad)}
-input,select,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:8px 9px;background:#fff;color:var(--ink);width:100%;min-height:40px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px}
-.chk input{width:auto;min-height:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+button.pri{background:var(--o);border-color:var(--o);color:#fff}
+button.pri:hover{background:var(--o-d);border-color:var(--o-d)}
+button.out{border-color:var(--o);color:var(--o)}
+button.out:hover{background:var(--o-s)}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff;border-radius:99px}
+button.icon{width:38px;min-height:38px;padding:0;border-color:transparent;background:transparent;color:var(--mut)}
+button.icon:hover{background:var(--grey);color:var(--ink)}
+button.icon.del{color:var(--bad)}
+button.icon.del:hover{background:#fdecea}
+input,select,textarea{font:400 16px var(--sans);border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#fff;color:var(--ink);width:100%;min-height:46px}
+input::placeholder{color:#a9a9b2}
+input:focus,select:focus{border-color:var(--o);outline:none;box-shadow:0 0 0 3px var(--o-s)}
+label{display:grid;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:400}
+.chk input{width:18px;height:18px;min-height:0;accent-color:var(--o)}
 .hide{display:none!important}
 .mut{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:500;color:var(--o-d);background:var(--o-s);border-radius:99px;padding:2px 10px}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 
-/* top */
-header.top{display:flex;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--ink);color:#fff;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header.top .brand{display:flex;align-items:center;gap:10px;font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:22px;letter-spacing:.5px}
-header.top .brand img{height:30px}
-nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
-nav.tabs a{color:#e9dfd3;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500}
-nav.tabs a[aria-current=page]{background:#3a332d;color:#fff}
-.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:#d8cbbd}
-.who b{color:#fff;font-weight:600}
-.role{font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:var(--o);color:#fff;border-radius:99px;padding:2px 8px}
-header.top button{background:#2c2824;color:#fff;border-color:#4a433c;min-height:34px;padding:5px 10px}
+/* header kao na webu */
+header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header.top .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:12px 28px;padding:10px 24px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none}
+.brand img:first-child{height:30px}.brand img:last-child{height:20px}
+nav.tabs{display:flex;gap:4px 26px;flex-wrap:wrap;margin-left:auto}
+nav.tabs a{white-space:nowrap;font-family:var(--disp);font-size:17px;color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav.tabs a:hover{color:var(--o)}
+nav.tabs a[aria-current=page]{color:var(--o)}
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.who b{color:var(--ink);font-weight:500}
+.role{font-size:12px;font-weight:500;color:var(--o-d);background:var(--o-s);border-radius:99px;padding:2px 10px}
+.who button{min-height:36px;padding:6px 12px;font-size:14px}
+@media(max-width:760px){header.top .in{padding:10px 14px}nav.tabs{order:3;width:100%;margin:0;overflow-x:auto;flex-wrap:nowrap}.who{margin-left:auto}}
 
-main{max-width:1700px;margin:0 auto;padding:18px}
-@media(max-width:700px){main{padding:10px}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-h1{font-family:"Source Serif 4",Georgia,serif;font-size:28px;line-height:1.1;margin:0}
-h2{font-size:17px;margin:0 0 10px}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 60px}
+@media(max-width:700px){main{padding:18px 14px 40px}}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:10px}.crumb b{color:var(--o);font-weight:400}
 
-/* login */
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
-.auth .panel{width:min(400px,100%);display:grid;gap:12px;padding:26px}
-.auth .logo{display:grid;justify-items:center;gap:6px;margin-bottom:6px}
-.auth .logo img{width:120px}
-.auth .logo img.w{width:150px}
-.auth .links{display:flex;justify-content:space-between;font-size:13px;gap:10px;flex-wrap:wrap}
-.auth .links a{color:var(--o);cursor:pointer}
-.msg{font-size:14px;padding:9px 11px;border-radius:8px;background:var(--o2)}
-.msg.err{background:#fde3df;color:#8e2a1f}
+/* prijava */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#fff 0%,#fdf4ec 100%)}
+.auth .card{width:min(420px,100%);display:grid;gap:16px;padding:34px 30px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(224,120,47,.08)}
+.auth .logo{display:grid;justify-items:center;gap:6px;margin-bottom:4px}
+.auth .logo img{width:110px}.auth .logo img.w{width:140px}
+.auth h1{font-size:30px;text-align:center}
+.auth .links{display:flex;justify-content:space-between;font-size:14px;gap:10px;flex-wrap:wrap}
+.auth .links a{color:var(--o);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.msg{font-size:14px;padding:10px 14px;border-radius:8px;background:var(--o-s);color:#8a4a18}
+.msg.err{background:#fdecea;color:#9b2c20}
 
 /* tjedan */
-.weekbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.weekbar .range{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:24px;white-space:nowrap}
-.badge{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;white-space:nowrap}
-.badge.draft{background:#efe6d9;color:#6c5d4c}
-.badge.pub{background:#dcefe3;color:var(--ok)}
-.weekbar .sp{flex:1}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.pv{position:sticky;top:66px}
-@media(max-width:1100px){.pv{position:static}}
-.day{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:#fff}
-.dh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
-.dh b{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:19px}
-.dh .cnt{margin-left:auto;font-size:12px;color:var(--mut)}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 4px 7px 10px;border-radius:8px}
-.it:nth-child(even){background:#fbf3ea}
-.it .n{font-weight:600}
-.it .pr{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-.it .warn{font-size:11px;color:var(--bad);font-weight:600;margin-left:6px}
-.ops{display:flex;gap:3px}
-.ops button{padding:0;width:34px;min-height:34px}
-@media(max-width:560px){.it{grid-template-columns:minmax(0,1fr) auto}.it .pr{grid-column:1;grid-row:2}.ops{grid-row:1/3;grid-column:2}}
-.empty{color:var(--mut);font-size:14px;padding:6px 10px}
-.pick{position:relative;margin-top:8px}
-.pick input{padding-left:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237a6f63' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 11px center}
-.dd{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);max-height:300px;overflow:auto;z-index:4}
-.dd button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;border:0;border-radius:0;text-align:left;justify-content:stretch;padding:9px 12px;gap:10px}
-.dd button:hover,.dd button.on{background:var(--o2)}
-.dd button small{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-.dd .none{padding:10px 12px;color:var(--mut);font-size:14px}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.wk-head{text-align:center;margin-bottom:22px}
+.wk-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px}
+.wk-nav button{width:36px;min-height:36px;padding:0;border-radius:99px}
+.wk-head h1{margin-bottom:12px}
+.wk-state{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;margin-bottom:22px}
+.badge{font-size:13px;font-weight:500;border-radius:99px;padding:3px 12px}
+.badge.draft{background:var(--grey);color:var(--mut)}
+.badge.pub{background:#e6f4ec;color:var(--ok)}
+.daytabs{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto}
+.daytabs button{flex-direction:column;gap:0;min-height:76px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 4px}
+.daytabs b{font-weight:500;font-size:19px;letter-spacing:.04em;color:#5a5a63}
+.daytabs small{font-size:13px;color:var(--mut)}
+.daytabs i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+.daytabs i.zero{color:var(--bad)}
+.daytabs button[aria-pressed=true]{border:2px solid var(--o);background:var(--o-s)}
+.daytabs button[aria-pressed=true] b,.daytabs button[aria-pressed=true] small,.daytabs button[aria-pressed=true] i{color:var(--o-d)}
+@media(max-width:520px){.daytabs{gap:6px}.daytabs b{font-size:16px}.daytabs i{display:none}}
+.dayinfo{margin-top:12px;font-size:14px;color:var(--mut)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start;border-top:1px solid var(--line);padding-top:28px}
+@media(max-width:1080px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dcard{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:18px 18px 18px 20px;margin-bottom:14px;background:#fff}
+.ring{width:96px;height:96px;border-radius:50%;border:2px dashed var(--o);display:grid;place-items:center}
+.ring span{width:76px;height:76px;border-radius:50%;background:var(--o-s);display:grid;place-items:center;font-family:var(--disp);font-size:30px;color:var(--o)}
+.dcard h3{margin:6px 0 10px}
+.dcard .warn{font-size:12px;color:var(--bad);font-weight:500;margin-left:8px}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px}
+.sizes div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;line-height:1.25}
+.sizes div:first-child{border-color:var(--o-b);background:var(--o-s)}
+.sizes b{display:block;font-family:var(--disp);font-weight:400;font-size:17px}
+.sizes small{display:block;font-size:12px;color:var(--mut)}
+.sizes span{display:block;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.sizes .na span{color:#c0c0c8}
+.dcard .ops{display:flex;flex-direction:column;gap:2px;align-self:start}
+@media(max-width:600px){.dcard{grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px}.ring{width:64px;height:64px}.ring span{width:50px;height:50px;font-size:22px}.dcard .ops{grid-column:1/-1;flex-direction:row;justify-content:flex-end;margin-top:-6px}}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mut);margin-bottom:14px}
+.pick{position:relative;border:2px dashed var(--o-b);border-radius:14px;padding:14px;background:#fffaf6}
+.pick label{font-family:var(--disp);font-weight:400;font-size:18px;margin-bottom:8px}
+.pick input{padding-left:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23e0782f' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px center}
+.dd{position:absolute;left:14px;right:14px;top:calc(100% - 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(26,26,26,.12);max-height:340px;overflow:auto;z-index:4;padding:6px}
+.dd button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;border:0;border-radius:8px;text-align:left;justify-content:stretch;padding:10px 12px;gap:12px;font-weight:400;min-height:0}
+.dd button:hover,.dd button.on{background:var(--o-s)}
+.dd button small{color:var(--o-d);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dd .none{padding:12px;color:var(--mut);font-size:14px}
+.wk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+.summary{background:var(--grey);border-radius:16px;padding:24px}
+.pv{position:sticky;top:96px}
+@media(max-width:1080px){.pv{position:static}}
+.summary h2{margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.seg button{min-height:40px;font-size:14px;background:#fff}
+.seg button[aria-pressed=true]{border:2px solid var(--o);background:var(--o-s);color:var(--o-d)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .row select{width:auto;flex:1 1 180px}
-.cvwrap{display:grid;place-items:center;background:#e6ddd0;border-radius:10px;padding:14px;margin-bottom:10px}
-#cv{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.18)}
-.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.cvwrap{display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+#cv{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts button{min-height:50px}
+.hint{font-size:13px;color:var(--mut);margin:12px 0 0}
 
 /* tablice */
-.tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.tbar input[type=search]{max-width:320px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+.tbar .sp{flex:1}
+.tbar input[type=search]{width:280px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:14px 16px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--grey)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .nm{font-family:var(--disp);font-size:18px}
 tr.off td{color:var(--mut)}
-tr.off td:first-child{text-decoration:line-through}
-td .ops{justify-content:flex-end}
-.pill{font-size:12px;border-radius:99px;padding:2px 8px;background:#efe6d9;white-space:nowrap}
-.pill.on{background:#dcefe3;color:var(--ok)}
+tr.off .nm{text-decoration:line-through}
+td .ops{display:flex;justify-content:flex-end;gap:2px}
+.pill{font-size:12px;font-weight:500;border-radius:99px;padding:3px 10px;background:var(--grey);color:var(--mut);white-space:nowrap}
+.pill.on{background:#e6f4ec;color:var(--ok)}
+@media(max-width:700px){.tbar input[type=search]{width:100%}}
 
-dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(29,26,23,.45)}
-dialog form{padding:20px;display:grid;gap:12px}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(26,26,26,.45)}
+dialog form{padding:26px;display:grid;gap:16px}
+.dlg-h{display:flex;justify-content:space-between;align-items:center}
+.dlg-h button{border-radius:99px;background:var(--grey);border:0;width:40px;min-height:40px;padding:0}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.dlgb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.f3 label{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;gap:2px;font-family:var(--disp);font-weight:400;font-size:20px}
+.f3 label small{font:400 12px var(--sans);color:var(--mut)}
+.f3 label:first-child{border:2px solid var(--o);background:var(--o-s)}
+.f3 input{text-align:center;font-weight:500;margin-top:6px;min-height:40px;padding:6px}
+.dlgb{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.dlgb button{min-height:50px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .sg .wide{grid-column:1/-1}
-.sz{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.sz{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:24px}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;font-size:15px}
 #toast.on{opacity:1}
 #toast.err{background:var(--bad)}
 #print{display:none}
@@ -136,14 +186,15 @@ dialog form{padding:20px;display:grid;gap:12px}
 <body>
 
 <!-- KONFIGURACIJA NEDOSTAJE -->
-<section id="vSetup" class="auth hide"><div class="panel">
+<section id="vSetup" class="auth hide"><div class="card">
   <h1>Postavljanje</h1>
   <p>U <code>config.js</code> upiši Supabase <b>Project URL</b> i <b>anon/publishable</b> ključ, pa osvježi stranicu. Upute su u README.md.</p>
 </div></section>
 
 <!-- PRIJAVA -->
-<section id="vAuth" class="auth hide"><form class="panel" id="authForm" novalidate>
+<section id="vAuth" class="auth hide"><form class="card" id="authForm" novalidate>
   <div class="logo"><img id="aLogo" alt=""><img id="aWord" class="w" alt="VARIVO Bistro"></div>
+  <h1 id="aTitle">Prijava</h1>
   <div id="authMsg" class="msg hide"></div>
   <label id="lName" class="hide">Ime i prezime<input id="aName" autocomplete="name"></label>
   <label id="lEmail">E-mail<input id="aEmail" type="email" autocomplete="email" required></label>
@@ -153,7 +204,7 @@ dialog form{padding:20px;display:grid;gap:12px}
 </form></section>
 
 <!-- ČEKA ODOBRENJE -->
-<section id="vPending" class="auth hide"><div class="panel">
+<section id="vPending" class="auth hide"><div class="card">
   <h1>Račun čeka odobrenje</h1>
   <p>Prijavljen si kao <b id="pEmail"></b>. Administrator ti još nije dodijelio ulogu. Javi se Anti, pa osvježi stranicu.</p>
   <div class="row"><button class="pri" onclick="location.reload()">Osvježi</button><button id="pOut">Odjava</button></div>
@@ -161,8 +212,8 @@ dialog form{padding:20px;display:grid;gap:12px}
 
 <!-- APLIKACIJA -->
 <div id="vApp" class="hide">
-  <header class="top">
-    <span class="brand"><img id="hLogo" alt="">VARIVO</span>
+  <header class="top"><div class="in">
+    <a class="brand" href="#tjedan" aria-label="VARIVO – tjedni meni"><img id="hLogo" alt=""><img id="hWord" alt=""></a>
     <nav class="tabs" id="tabs">
       <a href="#tjedan">Tjedni meni</a>
       <a href="#jela" data-admin>Jela i cijene</a>
@@ -170,25 +221,29 @@ dialog form{padding:20px;display:grid;gap:12px}
       <a href="#korisnici" data-admin>Korisnici</a>
     </nav>
     <span class="who"><b id="uName"></b><span class="role" id="uRole"></span><button id="bOut">Odjava</button></span>
-  </header>
+  </div></header>
 
   <main>
     <!-- TJEDAN -->
     <section id="pTjedan" class="page">
-      <div class="weekbar">
-        <button id="wPrev" aria-label="Prethodni tjedan">←</button>
-        <span class="range" id="wRange"></span>
-        <button id="wNext" aria-label="Idući tjedan">→</button>
-        <span class="badge" id="wStatus"></span>
-        <span class="mut" id="wInfo"></span>
-        <span class="sp"></span>
-        <button id="wCopy">Kopiraj prethodni tjedan</button>
-        <button id="wPub" class="pri">Objavi i zaključaj</button>
-        <button id="wUnpub">Otključaj</button>
+      <div class="wk-head">
+        <div class="wk-nav"><button id="wPrev" aria-label="Prethodni tjedan">‹</button><span class="eyebrow">Tjedni meni · <span id="wRange"></span></span><button id="wNext" aria-label="Idući tjedan">›</button></div>
+        <h1>Složi tjedni meni</h1>
+        <div class="wk-state"><span class="badge" id="wStatus"></span><span class="mut" id="wInfo"></span></div>
+        <div class="daytabs" id="dayTabs" role="group" aria-label="Dan"></div>
+        <div class="dayinfo" id="dayInfo"></div>
       </div>
       <div class="grid2">
-        <div id="wDays"></div>
-        <section class="panel pv">
+        <div>
+          <div id="wDays"></div>
+          <div class="wk-actions">
+            <button id="wCopy" class="out">Kopiraj prethodni tjedan</button>
+            <button id="wPub" class="pri">Objavi i zaključaj</button>
+            <button id="wUnpub" class="out">Otključaj</button>
+          </div>
+        </div>
+        <aside class="summary pv">
+          <h2>Pregled i ispis</h2>
           <div class="seg" id="mode">
             <button data-m="pw" aria-pressed="true">Tjedni · A4 print</button>
             <button data-m="pd" aria-pressed="false">Dnevni · A4 print</button>
@@ -197,26 +252,26 @@ dialog form{padding:20px;display:grid;gap:12px}
           </div>
           <div class="row"><select id="selDay" aria-label="Dan"></select><select id="selFmt" aria-label="Format"></select></div>
           <div class="cvwrap"><canvas id="cv" width="10" height="10"></canvas></div>
-          <div class="row">
+          <div class="acts">
             <button class="pri" id="bPrint">Ispiši</button>
-            <button id="bPrintAll">Ispiši sve dane</button>
-            <button id="bPng">Preuzmi PNG</button>
-            <button id="bAll">Svi dani · PNG</button>
+            <button class="out" id="bPrintAll">Ispiši sve dane</button>
+            <button class="out" id="bPng">Preuzmi PNG</button>
+            <button class="out" id="bAll">Svi dani · PNG</button>
           </div>
           <p class="hint" id="hint"></p>
-        </section>
+        </aside>
       </div>
     </section>
 
     <!-- JELA -->
     <section id="pJela" class="page hide">
       <div class="tbar">
-        <h1>Jela i cijene</h1><span class="sp" style="flex:1"></span>
+        <div><div class="crumb">Administracija / <b>Jela</b></div><h1>Jela i cijene</h1></div><span class="sp"></span>
         <input type="search" id="dSearch" placeholder="Traži jelo…" aria-label="Traži jelo">
         <label class="chk"><input type="checkbox" id="dInactive"> Prikaži neaktivna</label>
         <button class="pri" id="dNew">+ Novo jelo</button>
       </div>
-      <div class="panel tw"><table>
+      <div class="tw"><table>
         <thead><tr><th>Naziv</th><th>Kategorija</th><th class="num" id="thL">L</th><th class="num" id="thXL">XL</th><th class="num" id="thXXL">XXL</th><th>Status</th><th class="num">Korišteno</th><th></th></tr></thead>
         <tbody id="dRows"></tbody>
       </table></div>
@@ -224,8 +279,7 @@ dialog form{padding:20px;display:grid;gap:12px}
     </section>
 
     <!-- POSTAVKE -->
-    <section id="pPostavke" class="page hide"><form class="panel" id="sForm">
-      <h1 style="margin-bottom:14px">Postavke menija</h1>
+    <section id="pPostavke" class="page hide"><div class="crumb">Administracija / <b>Postavke</b></div><h1 style="margin-bottom:22px">Postavke menija</h1><form class="card" id="sForm">
       <div class="sg">
         <label class="wide">Dani (odvojeni zarezom, redom od ponedjeljka)<input id="sDays"></label>
         <label>Veličina 1<span class="sz"><input id="sN0"><input id="sG0"></span></label>
@@ -237,13 +291,13 @@ dialog form{padding:20px;display:grid;gap:12px}
         <label class="wide">Napomena u podnožju<input id="sNote"></label>
         <label class="wide">Potpis / adresa (prazno = skriveno)<input id="sAddr"></label>
       </div>
-      <div class="row" style="margin-top:16px"><button class="pri" type="submit">Spremi postavke</button></div>
+      <div class="row" style="margin-top:16px"><button class="pri" type="submit" style="min-width:220px">Spremi postavke</button></div>
     </form></section>
 
     <!-- KORISNICI -->
     <section id="pKorisnici" class="page hide">
-      <div class="tbar"><h1>Korisnici</h1></div>
-      <div class="panel tw"><table>
+      <div class="tbar"><div><div class="crumb">Administracija / <b>Korisnici</b></div><h1>Korisnici</h1></div></div>
+      <div class="tw"><table>
         <thead><tr><th>Ime</th><th>E-mail</th><th>Uloga</th><th>Registriran</th></tr></thead>
         <tbody id="uRows"></tbody>
       </table></div>
@@ -253,20 +307,23 @@ dialog form{padding:20px;display:grid;gap:12px}
 </div>
 
 <dialog id="dDlg"><form id="dForm" method="dialog" novalidate>
-  <h2 id="dTitle">Novo jelo</h2>
-  <label>Naziv jela<input id="fName" required maxlength="90" autocomplete="off"></label>
-  <label>Kategorija (neobavezno)<input id="fCat" list="catList" autocomplete="off"></label>
+  <div class="dlg-h"><h2 id="dTitle">Novo jelo</h2><button type="button" id="fX" aria-label="Zatvori">✕</button></div>
+  <label>Naziv jela<input id="fName" required maxlength="90" autocomplete="off" placeholder="npr. Juneći krumpir gulaš"></label>
+  <label><span>Kategorija <span class="mut" style="font-weight:400">(neobavezno)</span></span><input id="fCat" list="catList" autocomplete="off" placeholder="npr. Varivo, Meso, Riba"></label>
   <datalist id="catList"></datalist>
-  <div class="f3">
-    <label id="lfL">L<input id="fL" inputmode="decimal" placeholder="–"></label>
-    <label id="lfXL">XL<input id="fXL" inputmode="decimal" placeholder="–"></label>
-    <label id="lfXXL">XXL<input id="fXXL" inputmode="decimal" placeholder="–"></label>
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="disp" style="font-size:19px">Veličina porcije</span><span class="mut" style="font-size:13px">cijene u €</span></div>
+    <div class="f3">
+      <label id="lfL">L<small></small><input id="fL" inputmode="decimal" placeholder="–"></label>
+      <label id="lfXL">XL<small></small><input id="fXL" inputmode="decimal" placeholder="–"></label>
+      <label id="lfXXL">XXL<small></small><input id="fXXL" inputmode="decimal" placeholder="–"></label>
+    </div>
   </div>
   <label class="chk"><input type="checkbox" id="fAuto" checked> Veće veličine računaj automatski iz L</label>
-  <label>Interna napomena (ne ispisuje se)<input id="fNote" maxlength="200"></label>
-  <label class="chk"><input type="checkbox" id="fActive" checked> Aktivno (može se birati u meniju)</label>
+  <label><span>Interna napomena <span class="mut" style="font-weight:400">(ne ispisuje se)</span></span><input id="fNote" maxlength="200"></label>
+  <label class="chk"><input type="checkbox" id="fActive" checked> Aktivno – može se birati u meniju</label>
   <div id="fErr" class="msg err hide"></div>
-  <div class="dlgb"><button type="button" id="fCancel">Odustani</button><button class="pri" id="fSave" type="submit">Spremi</button></div>
+  <div class="dlgb"><button type="button" id="fCancel">Odustani</button><button class="pri" id="fSave" type="submit">Spremi jelo</button></div>
 </form></dialog>
 
 <div id="print"></div>

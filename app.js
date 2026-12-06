@@ -23,6 +23,11 @@ function errMsg(e){
   if(/Failed to fetch|NetworkError/i.test(m))return 'Nema veze s poslužiteljem. Provjeri internet.';
   return m;
 }
+const IC={
+  up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+  down:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  trash:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  edit:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>'};
 const show=id=>['vSetup','vAuth','vPending','vApp'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
 
 const DEF_S={days:['PONEDJELJAK','UTORAK','SRIJEDA','ČETVRTAK','PETAK'],sizes:[{n:'L',g:'600 g'},{n:'XL',g:'800 g'},{n:'XXL',g:'1000 g'}],auto:[2.7,5.4],note:'',addr:'',showDate:false};
@@ -39,6 +44,7 @@ function authMode(m,msg,err){
   $('#lPass').classList.toggle('hide',m==='forgot');
   $('#aPass').autocomplete=m==='login'?'current-password':'new-password';
   $('#aBtn').textContent={login:'Prijava',reg:'Registracija',forgot:'Pošalji poveznicu za novu lozinku',reset:'Spremi novu lozinku'}[m];
+  $('#aTitle').textContent={login:'Prijava',reg:'Novi račun',forgot:'Nova lozinka',reset:'Nova lozinka'}[m];
   $('#lPass').firstChild.textContent=m==='reset'?'Nova lozinka':'Lozinka';
   $('#toReg').textContent=m==='login'?'Nemaš račun? Registracija':'← Natrag na prijavu';
   $('#toForgot').classList.toggle('hide',m!=='login');
@@ -128,26 +134,38 @@ async function ensureWeek(){
   week=data;return week;
 }
 
+let edDay=null;
+const SHORT=n=>norm(n).toUpperCase().slice(0,3).replace('CET','ČET');
 function renderWeek(){
-  const ed=editable(),pub=week&&week.status==='published',adm=me.role==='admin';
-  $('#wRange').textContent=weekRange(ws,S.days.length);
+  const ed=editable(),pub=week&&week.status==='published',adm=me.role==='admin',n=S.days.length;
+  if(edDay==null||edDay>=n){const idx=Math.round((new Date()-new Date(ws+'T12:00:00'))/864e5);edDay=idx>=0&&idx<n?idx:0}
+  $('#wRange').textContent=weekRange(ws,n);
   const st=$('#wStatus');st.className='badge '+(pub?'pub':'draft');st.textContent=pub?'Objavljeno · zaključano':'Nacrt';
   $('#wInfo').textContent=pub?`objavljeno ${fmtDT(week.published_at)}`:'';
   $('#wCopy').classList.toggle('hide',!(ed&&items.length===0));
   $('#wPub').classList.toggle('hide',!(week&&!pub&&items.length));
   $('#wUnpub').classList.toggle('hide',!(pub&&adm));
-  $('#wDays').innerHTML=S.days.map((name,di)=>{
-    const list=dayItems(di);
-    return `<div class="day"><div class="dh"><b>${esc(name)}</b><span class="mut">${dayDate(di,ws)}</span><span class="cnt">${list.length} jela</span></div>
-      ${list.length?`<div>${list.map((it,k)=>{const v=itemView(it);return `<div class="it">
-        <div><span class="n">${esc(v.n)}</span>${v.inactive&&!pub?'<span class="warn">neaktivno</span>':''}</div>
-        <span class="pr">${priceTxt(v.p)}</span>
-        ${ed?`<div class="ops"><button data-a="up" data-id="${it.id}" title="Gore" ${k?'':'disabled'}>↑</button><button data-a="down" data-id="${it.id}" title="Dolje" ${k<list.length-1?'':'disabled'}>↓</button><button class="danger" data-a="del" data-id="${it.id}" title="Ukloni">✕</button></div>`:'<span></span>'}
-      </div>`}).join('')}</div>`:'<div class="empty">Nema jela.</div>'}
-      ${ed?`<div class="pick"><input data-pick="${di}" placeholder="Dodaj jelo – upiši dio naziva…" autocomplete="off" aria-label="Dodaj jelo za ${esc(name)}"><div class="dd hide"></div></div>`:''}
-    </div>`}).join('');
+  const tabs=$('#dayTabs');tabs.style.setProperty('--n',n);
+  tabs.innerHTML=S.days.map((name,di)=>{const c=dayItems(di).length,d=dayDateObj(di,ws);
+    return `<button data-day="${di}" aria-pressed="${di===edDay}" aria-label="${esc(name)}"><b>${esc(SHORT(name))}</b><small>${d.getDate()}.${d.getMonth()+1}.</small><i class="${c?'':'zero'}">${c} jela</i></button>`}).join('');
+  const list=dayItems(edDay),name=S.days[edDay];
+  $('#dayInfo').textContent=`${name.charAt(0)+name.slice(1).toLowerCase()} ${dayDate(edDay,ws)} · ${list.length} jela`;
+  const sz=S.sizes;
+  $('#wDays').innerHTML=(list.length?list.map((it,k)=>{const v=itemView(it),d=dishById(it.dish_id);
+    return `<article class="dcard">
+      <div class="ring"><span>${k+1}</span></div>
+      <div>
+        ${d?.category?`<span class="tag">${esc(d.category)}</span>`:''}${v.inactive&&!pub?'<span class="warn">neaktivno u bazi</span>':''}
+        <h3>${esc(v.n)}</h3>
+        <div class="sizes">${v.p.map((p,i)=>`<div class="${p==null?'na':''}"><b>${esc(sz[i]?.n||'')}</b><small>${esc(sz[i]?.g||'')}</small><span>${p==null?'–':fmtE(p)}</span></div>`).join('')}</div>
+      </div>
+      ${ed?`<div class="ops"><button class="icon" data-a="up" data-id="${it.id}" title="Gore" aria-label="Pomakni gore" ${k?'':'disabled'}>${IC.up}</button><button class="icon" data-a="down" data-id="${it.id}" title="Dolje" aria-label="Pomakni dolje" ${k<list.length-1?'':'disabled'}>${IC.down}</button><button class="icon del" data-a="del" data-id="${it.id}" title="Ukloni" aria-label="Ukloni s menija">${IC.trash}</button></div>`:'<span></span>'}
+    </article>`}).join(''):`<div class="empty">Za ${esc(acc(name).toLowerCase())} još nema jela. Dodaj ih ispod.</div>`)
+    +(ed?`<div class="pick"><label for="pick${edDay}">Dodaj jelo</label><input id="pick${edDay}" data-pick="${edDay}" placeholder="Upiši dio naziva, npr. „grah” ili „pilec”" autocomplete="off"><div class="dd hide"></div></div>`:'');
   fillDays();buildRS();preview();
 }
+$('#dayTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;edDay=+b.dataset.day;
+  if(mode==='pd'||mode==='sd'){renderWeek();$('#selDay').value=String(edDay);preview()}else renderWeek()});
 
 /* odabir jela */
 let pickIdx=0;
@@ -213,8 +231,8 @@ async function moveItem(it,dir){
   const bad=res.find(r=>r.error);if(bad){toast(errMsg(bad.error),1);loadWeek()}
 }
 
-$('#wPrev').addEventListener('click',()=>{ws=addDays(ws,-7);week=null;items=[];renderWeek();loadWeek()});
-$('#wNext').addEventListener('click',()=>{ws=addDays(ws,7);week=null;items=[];renderWeek();loadWeek()});
+$('#wPrev').addEventListener('click',()=>{ws=addDays(ws,-7);edDay=null;week=null;items=[];renderWeek();loadWeek()});
+$('#wNext').addEventListener('click',()=>{ws=addDays(ws,7);edDay=null;week=null;items=[];renderWeek();loadWeek()});
 $('#wCopy').addEventListener('click',async()=>{
   const prev=addDays(ws,-7);
   const{data:pw}=await sb.from('weeks').select('id').eq('week_start',prev).maybeSingle();
@@ -293,12 +311,12 @@ function renderDishes(){
   const q=norm($('#dSearch').value.trim()),all=$('#dInactive').checked;
   const list=dishes.filter(d=>(all||d.active)&&(!q||norm(d.name).includes(q)||norm(d.category).includes(q)));
   $('#dRows').innerHTML=list.length?list.map(d=>`<tr class="${d.active?'':'off'}">
-    <td><b>${esc(d.name)}</b>${d.note?`<div class="mut" style="font-size:12px">${esc(d.note)}</div>`:''}</td>
-    <td>${esc(d.category||'')}</td>
+    <td><span class="nm">${esc(d.name)}</span>${d.note?`<div class="mut" style="font-size:12px">${esc(d.note)}</div>`:''}</td>
+    <td>${d.category?`<span class="tag">${esc(d.category)}</span>`:''}</td>
     <td class="num">${fmtN(num(d.price_l))||'–'}</td><td class="num">${fmtN(num(d.price_xl))||'–'}</td><td class="num">${fmtN(num(d.price_xxl))||'–'}</td>
     <td><span class="pill ${d.active?'on':''}">${d.active?'aktivno':'neaktivno'}</span></td>
     <td class="num">${usage.get(d.id)||0}×</td>
-    <td><div class="ops"><button data-ed="${d.id}" title="Uredi">✎</button><button class="danger" data-rm="${d.id}" title="Obriši">✕</button></div></td>
+    <td><div class="ops"><button class="icon" data-ed="${d.id}" title="Uredi" aria-label="Uredi">${IC.edit}</button><button class="icon del" data-rm="${d.id}" title="Obriši" aria-label="Obriši">${IC.trash}</button></div></td>
   </tr>`).join(''):`<tr><td colspan="8" class="mut">Nema jela${q?' za taj upit':''}.</td></tr>`;
   $('#catList').innerHTML=[...new Set(dishes.map(d=>d.category).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
 }
@@ -306,7 +324,7 @@ $('#dSearch').addEventListener('input',renderDishes);$('#dInactive').addEventLis
 let editId=null;
 function openDish(d){
   editId=d?d.id:null;$('#dTitle').textContent=d?'Uredi jelo':'Novo jelo';
-  [['lfL',0],['lfXL',1],['lfXXL',2]].forEach(([id,i])=>$('#'+id).firstChild.textContent=`${S.sizes[i]?.n||''} ${S.sizes[i]?.g||''} (€)`);
+  [['lfL',0],['lfXL',1],['lfXXL',2]].forEach(([id,i])=>{$('#'+id).firstChild.textContent=S.sizes[i]?.n||'';$('#'+id).querySelector('small').textContent=S.sizes[i]?.g||''});
   $('#fName').value=d?.name||'';$('#fCat').value=d?.category||'';$('#fNote').value=d?.note||'';
   $('#fL').value=fmtN(num(d?.price_l));$('#fXL').value=fmtN(num(d?.price_xl));$('#fXXL').value=fmtN(num(d?.price_xxl));
   $('#fActive').checked=d?d.active:true;
@@ -318,7 +336,7 @@ $('#fL').addEventListener('input',autoFill);$('#fAuto').addEventListener('change
 ['#fXL','#fXXL'].forEach(s=>$(s).addEventListener('input',()=>$('#fAuto').checked=false));
 ['#fL','#fXL','#fXXL'].forEach(s=>$(s).addEventListener('blur',e=>{const v=parseP(e.target.value);if(v!=null&&!isNaN(v))e.target.value=fmtN(v)}));
 $('#dNew').addEventListener('click',()=>openDish(null));
-$('#fCancel').addEventListener('click',()=>$('#dDlg').close());
+$('#fCancel').addEventListener('click',()=>$('#dDlg').close());$('#fX').addEventListener('click',()=>$('#dDlg').close());
 $('#dForm').addEventListener('submit',async e=>{
   e.preventDefault();const err=m=>{$('#fErr').textContent=m;$('#fErr').classList.remove('hide')};
   const name=$('#fName').value.trim().replace(/\s+/g,' ');const p=[$('#fL').value,$('#fXL').value,$('#fXXL').value].map(parseP);
@@ -376,7 +394,7 @@ $('#uRows').addEventListener('change',async e=>{
 
 /* ================= START ================= */
 (async()=>{
-  $('#aLogo').src=LOGO_ICON;$('#aWord').src=LOGO_WORD;$('#hLogo').src=LOGO_ICON;
+  $('#aLogo').src=LOGO_ICON;$('#aWord').src=LOGO_WORD;$('#hLogo').src=LOGO_ICON;$('#hWord').src=LOGO_WORD;
   if(!C.url||/YOUR-PROJECT/.test(C.url)||!C.anonKey||/YOUR-ANON/.test(C.anonKey))return show('vSetup');
   const recovering=/type=recovery/.test(location.hash);
   sb=window.supabase.createClient(C.url,C.anonKey);
