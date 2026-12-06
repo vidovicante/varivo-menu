@@ -25,7 +25,7 @@ jobs:
       - name: Pripremi statičke datoteke
         run: |
           mkdir _site
-          cp index.html app.js render.js assets.js config.js _site/
+          cp index.html app.js render.js assets.js config.js favicon.ico favicon-32.png apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
