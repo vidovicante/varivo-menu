@@ -4,6 +4,10 @@
 -- Sigurno ga je pokrenuti ponovo (idempotentno).
 -- =====================================================================
 
+-- Pomoćne funkcije za provjeru uloga žive u shemi 'private' koja nije izložena preko API-ja.
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
 -- ---------- PROFILI I ULOGE -----------------------------------------
 -- admin  : baza jela, cijene, postavke, korisnici, otključavanje tjedna
 -- kuhar  : slaže tjedni meni odabirom iz baze, objavljuje, ispis/export
@@ -35,17 +39,17 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
-create or replace function public.my_role()
+create or replace function private.my_role()
 returns text language sql stable security definer set search_path = public as $$
   select role from public.profiles where id = auth.uid()
 $$;
-create or replace function public.is_admin()
+create or replace function private.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.my_role() = 'admin', false)
+  select coalesce(private.my_role() = 'admin', false)
 $$;
-create or replace function public.is_staff()
+create or replace function private.is_staff()
 returns boolean language sql stable security definer set search_path = public as $$
-  select coalesce(public.my_role() in ('admin','kuhar'), false)
+  select coalesce(private.my_role() in ('admin','kuhar'), false)
 $$;
 
 -- ---------- JELA -----------------------------------------------------
@@ -66,7 +70,7 @@ create table if not exists public.dishes (
 create unique index if not exists dishes_name_uq on public.dishes (lower(trim(name)));
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end $$;
 drop trigger if exists dishes_touch on public.dishes;
 create trigger dishes_touch before update on public.dishes
@@ -96,11 +100,13 @@ create table if not exists public.week_items (
   unique (week_id, day, dish_id)
 );
 create index if not exists week_items_week_idx on public.week_items (week_id, day, position);
+create index if not exists week_items_dish_idx on public.week_items (dish_id);
+create index if not exists weeks_published_by_idx on public.weeks (published_by);
 
-create or replace function public.can_edit_week(w bigint)
+create or replace function private.can_edit_week(w bigint)
 returns boolean language sql stable security definer set search_path = public as $$
-  select public.is_admin()
-      or (public.is_staff() and exists (select 1 from public.weeks where id = w and status = 'draft'))
+  select private.is_admin()
+      or (private.is_staff() and exists (select 1 from public.weeks where id = w and status = 'draft'))
 $$;
 
 -- ---------- POSTAVKE (jedan red) -------------------------------------
@@ -122,7 +128,7 @@ insert into public.settings (id, data) values (1, '{
 create or replace function public.publish_week(p_week bigint)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_staff() then raise exception 'Nemaš ovlasti'; end if;
+  if not private.is_staff() then raise exception 'Nemaš ovlasti'; end if;
   update public.week_items wi
      set snap_name = d.name, snap_l = d.price_l, snap_xl = d.price_xl, snap_xxl = d.price_xxl
     from public.dishes d
@@ -135,13 +141,16 @@ end $$;
 create or replace function public.unpublish_week(p_week bigint)
 returns void language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'Samo admin može otključati objavljeni tjedan'; end if;
+  if not private.is_admin() then raise exception 'Samo admin može otključati objavljeni tjedan'; end if;
   update public.weeks set status = 'draft', published_at = null, published_by = null, updated_at = now()
    where id = p_week;
   update public.week_items set snap_name = null, snap_l = null, snap_xl = null, snap_xxl = null
    where week_id = p_week;
 end $$;
 
+revoke all on all functions in schema private from public, anon;
+grant execute on all functions in schema private to authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 revoke all on function public.publish_week(bigint)   from public, anon;
 revoke all on function public.unpublish_week(bigint) from public, anon;
 grant execute on function public.publish_week(bigint)   to authenticated;
@@ -157,44 +166,50 @@ alter table public.settings   enable row level security;
 drop policy if exists profiles_sel on public.profiles;
 drop policy if exists profiles_upd on public.profiles;
 create policy profiles_sel on public.profiles for select to authenticated
-  using (id = auth.uid() or public.is_admin());
+  using (id = (select auth.uid()) or private.is_admin());
 create policy profiles_upd on public.profiles for update to authenticated
-  using (public.is_admin()) with check (public.is_admin());
+  using (private.is_admin()) with check (private.is_admin());
 
 drop policy if exists dishes_sel on public.dishes;
 drop policy if exists dishes_ins on public.dishes;
 drop policy if exists dishes_upd on public.dishes;
 drop policy if exists dishes_del on public.dishes;
-create policy dishes_sel on public.dishes for select to authenticated using (public.is_staff());
-create policy dishes_ins on public.dishes for insert to authenticated with check (public.is_admin());
-create policy dishes_upd on public.dishes for update to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy dishes_del on public.dishes for delete to authenticated using (public.is_admin());
+create policy dishes_sel on public.dishes for select to authenticated using (private.is_staff());
+create policy dishes_ins on public.dishes for insert to authenticated with check (private.is_admin());
+create policy dishes_upd on public.dishes for update to authenticated using (private.is_admin()) with check (private.is_admin());
+create policy dishes_del on public.dishes for delete to authenticated using (private.is_admin());
 
 drop policy if exists weeks_sel on public.weeks;
 drop policy if exists weeks_ins on public.weeks;
 drop policy if exists weeks_upd on public.weeks;
 drop policy if exists weeks_del on public.weeks;
-create policy weeks_sel on public.weeks for select to authenticated using (public.is_staff());
-create policy weeks_ins on public.weeks for insert to authenticated with check (public.is_staff() and status = 'draft');
+create policy weeks_sel on public.weeks for select to authenticated using (private.is_staff());
+create policy weeks_ins on public.weeks for insert to authenticated with check (private.is_staff() and status = 'draft');
 create policy weeks_upd on public.weeks for update to authenticated
-  using (public.is_admin() or (public.is_staff() and status = 'draft'))
-  with check (public.is_admin() or (public.is_staff() and status = 'draft'));
-create policy weeks_del on public.weeks for delete to authenticated using (public.is_admin());
+  using (private.is_admin() or (private.is_staff() and status = 'draft'))
+  with check (private.is_admin() or (private.is_staff() and status = 'draft'));
+create policy weeks_del on public.weeks for delete to authenticated using (private.is_admin());
 
 drop policy if exists items_sel on public.week_items;
 drop policy if exists items_ins on public.week_items;
 drop policy if exists items_upd on public.week_items;
 drop policy if exists items_del on public.week_items;
-create policy items_sel on public.week_items for select to authenticated using (public.is_staff());
-create policy items_ins on public.week_items for insert to authenticated with check (public.can_edit_week(week_id));
+create policy items_sel on public.week_items for select to authenticated using (private.is_staff());
+create policy items_ins on public.week_items for insert to authenticated with check (private.can_edit_week(week_id));
 create policy items_upd on public.week_items for update to authenticated
-  using (public.can_edit_week(week_id)) with check (public.can_edit_week(week_id));
-create policy items_del on public.week_items for delete to authenticated using (public.can_edit_week(week_id));
+  using (private.can_edit_week(week_id)) with check (private.can_edit_week(week_id));
+create policy items_del on public.week_items for delete to authenticated using (private.can_edit_week(week_id));
 
 drop policy if exists settings_sel on public.settings;
 drop policy if exists settings_upd on public.settings;
-create policy settings_sel on public.settings for select to authenticated using (public.is_staff());
-create policy settings_upd on public.settings for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy settings_sel on public.settings for select to authenticated using (private.is_staff());
+create policy settings_upd on public.settings for update to authenticated using (private.is_admin()) with check (private.is_admin());
+
+-- stare javne verzije pomoćnih funkcija (ako postoje iz ranije verzije)
+drop function if exists public.can_edit_week(bigint);
+drop function if exists public.is_staff();
+drop function if exists public.is_admin();
+drop function if exists public.my_role();
 
 -- ---------- POČETNA BAZA JELA (s tjednog menija 30. 11. 2026.) -------
 insert into public.dishes (name, price_l, price_xl, price_xxl) values
