@@ -18,6 +18,8 @@ jobs:
         run: |
           mkdir _site
           cp index.html app.js render.js assets.js config.js favicon.ico favicon-32.png apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest _site/
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/index.html
+          cp .htaccess _site/
       - name: Pošalji na Totohost (FTPS)
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:

@@ -1,0 +1,10 @@
+# HTML i JS se uvijek provjeravaju na serveru, da nova verzija stigne odmah nakon deploya
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
+Options -Indexes
